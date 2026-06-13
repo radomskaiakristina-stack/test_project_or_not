@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project или не Project?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FBF3EA;
+    --card:#FFFFFF;
+    --ink:#2A2520;
+    --muted:#8A8175;
+    --accent:#E8743B;
+    --accent-soft:#FBE6D9;
+    --green:#3E8C5A;
+    --green-soft:#E2F0E6;
+    --red:#C9543E;
+    --red-soft:#F8E3DD;
+    --line:#EFE6DA;
+    --shadow:0 10px 40px rgba(190,120,70,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:transparent}
+  body{
+    font-family:'Inter',sans-serif;
+    color:var(--ink);
+    display:flex;
+    justify-content:center;
+    padding:24px 16px;
+    min-height:100vh;
+  }
+  .wrap{
+    width:100%;
+    max-width:620px;
+  }
+  .head{margin-bottom:22px}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:13px;letter-spacing:.04em;color:var(--accent);
+    font-weight:600;margin-bottom:10px;
+  }
+  .eyebrow .dot{width:18px;height:18px;display:inline-block}
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:34px;
+    line-height:1.1;
+    letter-spacing:-.01em;
+  }
+  .sub{color:var(--muted);font-size:15px;margin-top:10px;line-height:1.5}
+
+  .progress{
+    display:flex;gap:6px;margin:22px 0 18px;
+  }
+  .pbar{flex:1;height:5px;border-radius:99px;background:var(--line);transition:.3s}
+  .pbar.done{background:var(--accent)}
+  .pbar.current{background:var(--accent);opacity:.45}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:26px 24px;
+    box-shadow:var(--shadow);
+  }
+  .qnum{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.03em;margin-bottom:14px}
+  .scenario{font-size:17px;line-height:1.55;margin-bottom:22px}
+  .scenario b{color:var(--accent);font-weight:600}
+
+  .opts{display:flex;flex-direction:column;gap:11px}
+  .opt{
+    text-align:left;
+    border:1.5px solid var(--line);
+    background:#FFFDFB;
+    border-radius:14px;
+    padding:15px 16px;
+    font-size:15px;
+    color:var(--ink);
+    cursor:pointer;
+    transition:.18s;
+    display:flex;gap:12px;align-items:flex-start;
+    font-family:inherit;line-height:1.4;
+  }
+  .opt:hover:not(:disabled){border-color:var(--accent);background:#fff}
+  .opt:disabled{cursor:default}
+  .opt .tag{
+    flex-shrink:0;font-weight:600;font-size:13px;
+    width:24px;height:24px;border-radius:7px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--accent-soft);color:var(--accent);
+  }
+  .opt.correct{border-color:var(--green);background:var(--green-soft)}
+  .opt.correct .tag{background:var(--green);color:#fff}
+  .opt.wrong{border-color:var(--red);background:var(--red-soft)}
+  .opt.wrong .tag{background:var(--red);color:#fff}
+  .opt.dim{opacity:.5}
+
+  .feedback{
+    margin-top:18px;
+    padding:16px 16px;
+    border-radius:13px;
+    font-size:14px;line-height:1.55;
+    display:none;
+  }
+  .feedback.show{display:block}
+  .feedback .verdict{font-weight:600;margin-bottom:5px;display:flex;align-items:center;gap:7px}
+  .feedback.ok{background:var(--green-soft);color:#27583a}
+  .feedback.ok .verdict{color:var(--green)}
+  .feedback.no{background:var(--red-soft);color:#7a3326}
+  .feedback.no .verdict{color:var(--red)}
+
+  .nav{margin-top:20px;display:flex;justify-content:flex-end}
+  .btn{
+    font-family:inherit;font-size:15px;font-weight:600;
+    background:var(--accent);color:#fff;border:none;
+    padding:12px 24px;border-radius:12px;cursor:pointer;
+    transition:.18s;opacity:0;pointer-events:none;
+  }
+  .btn.show{opacity:1;pointer-events:auto}
+  .btn:hover{background:#d4632e}
+  .btn.ghost{background:transparent;color:var(--accent);padding-left:6px}
+
+  /* результат */
+  .result{text-align:center;padding:38px 26px}
+  .score-ring{
+    width:130px;height:130px;margin:0 auto 22px;position:relative;
+  }
+  .score-ring svg{transform:rotate(-90deg)}
+  .score-ring .num{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+  }
+  .score-ring .num b{font-family:'Fraunces',serif;font-size:38px;font-weight:500;line-height:1}
+  .score-ring .num span{font-size:12px;color:var(--muted);margin-top:2px}
+  .result h2{font-family:'Fraunces',serif;font-weight:500;font-size:26px;margin-bottom:10px}
+  .result p{color:var(--muted);font-size:15px;line-height:1.6;max-width:420px;margin:0 auto 8px}
+  .rule{
+    margin-top:24px;padding:18px;border-radius:14px;
+    background:var(--accent-soft);text-align:left;
+    display:flex;gap:13px;align-items:flex-start;
+  }
+  .rule .ic{flex-shrink:0;font-size:20px}
+  .rule div b{display:block;margin-bottom:3px;color:var(--ink);font-size:14px}
+  .rule div span{font-size:13.5px;color:#9a6a4a;line-height:1.5}
+  .restart{margin-top:22px}
+
+  @media(max-width:480px){
+    h1{font-size:28px}
+    .card{padding:22px 18px}
+    .scenario{font-size:16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+const SPARK = `<svg class="dot" viewBox="0 0 24 24" fill="#E8743B"><path d="M12 1l1.6 7.2L20 5l-3.6 6L24 12l-7.6 1L20 19l-6.4-3.2L12 23l-1.6-7.2L4 19l3.6-6L0 12l7.6-1L4 5l6.4 3.2z"/></svg>`;
+
+const questions = [
+  {
+    scenario: 'У вас уже есть Project <b>«Путешествия»</b>. Вы начали планировать поездку в Италию.',
+    options: ['Создать новый Project «Италия»', 'Использовать Project «Путешествия»'],
+    correct: 1,
+    why: 'Италия — это та же тема. Один маршрут не требует своего пространства: весь контекст про поездки уже лежит здесь, и Claude им воспользуется.'
+  },
+  {
+    scenario: 'У вас есть Project <b>«Путешествия»</b>. Теперь вы хотите составлять меню и рецепты.',
+    options: ['Создать Project «Питание»', 'Использовать Project «Путешествия»'],
+    correct: 0,
+    why: 'Еда и поездки живут в разных головах. Если смешать, контекст путешествий начнёт мешать рецептам — и наоборот. Отдельная тема — отдельный Project.'
+  },
+  {
+    scenario: 'У вас есть Project <b>«Здоровье»</b>. Вы хотите попросить план тренировок.',
+    options: ['Использовать Project «Здоровье»', 'Создать новый Project «Тренировки»'],
+    correct: 0,
+    why: 'Тренировки — часть здоровья, а не отдельный мир. Все данные о самочувствии и режиме уже рядом, плану от этого только лучше.'
+  },
+  {
+    scenario: 'В Project <b>«Работа»</b> вы храните данные о компании, команде и задачах. Теперь хотите спланировать семейный отпуск.',
+    options: ['Использовать Project «Работа»', 'Создать отдельный Project'],
+    correct: 1,
+    why: 'Отпуск и работа — это разные жизни. Рабочий контекст не должен просачиваться в личное планирование. Заведите своё пространство.'
+  },
+  {
+    scenario: 'У вас есть Project <b>«Питание»</b>. На следующей неделе хотите составить новое меню.',
+    options: ['Создать новый Project', 'Использовать существующий'],
+    correct: 1,
+    why: 'Новое меню — это та же тема, просто следующая неделя. Прошлые предпочтения и списки уже здесь. Плодить копии незачем.'
+  },
+  {
+    scenario: 'У вас есть Project <b>«Путешествия»</b>. Теперь вы хотите вести учёт расходов и планировать бюджет.',
+    options: ['Создать Project «Финансы»', 'Использовать Project «Путешествия»'],
+    correct: 0,
+    why: 'Деньги — отдельная история, шире одних поездок. Бюджет касается и быта, и работы, и трат. Финансам нужна своя папка.'
+  }
+];
+
+let current = 0;
+let answered = false;
+let score = 0;
+
+const app = document.getElementById('app');
+
+function renderIntro(){
+  app.innerHTML = `
+    <div class="head">
+      <span class="eyebrow">${SPARK} Claude Projects · мини-тест</span>
+      <h1>Project или не Project?</h1>
+      <p class="sub">Шесть ситуаций. В каждой решите: завести отдельный Project или работать в уже существующем. После ответа — короткое объяснение, почему именно так.</p>
+    </div>
+    <div class="card" style="text-align:center;padding:30px 24px">
+      <p style="font-size:15px;color:var(--muted);line-height:1.6;margin-bottom:22px">
+        Правило простое: <b style="color:var(--ink);font-weight:600">один Project — один устойчивый контекст.</b><br>
+        Темы, которые живут вместе, держим вместе. Разные миры — разводим.
+      </p>
+      <button class="btn show" onclick="start()">Начать →</button>
+    </div>`;
+}
+
+function start(){ current=0; score=0; renderQuestion(); }
+
+function progressBars(){
+  return questions.map((_,i)=>{
+    let cls = 'pbar';
+    if(i<current) cls+=' done';
+    else if(i===current) cls+=' current';
+    return `<div class="${cls}"></div>`;
+  }).join('');
+}
+
+function renderQuestion(){
+  answered = false;
+  const q = questions[current];
+  app.innerHTML = `
+    <div class="head">
+      <span class="eyebrow">${SPARK} Project или не Project?</span>
+      <div class="progress">${progressBars()}</div>
+    </div>
+    <div class="card">
+      <div class="qnum">Вопрос ${current+1} из ${questions.length}</div>
+      <div class="scenario">${q.scenario}</div>
+      <div class="opts" id="opts">
+        ${q.options.map((o,i)=>`
+          <button class="opt" data-i="${i}" onclick="choose(${i})">
+            <span class="tag">${i===0?'A':'B'}</span>
+            <span>${o}</span>
+          </button>`).join('')}
+      </div>
+      <div class="feedback" id="fb">
+        <div class="verdict" id="verdict"></div>
+        <div id="whytext"></div>
+      </div>
+      <div class="nav">
+        <button class="btn" id="next" onclick="next()">${current===questions.length-1?'Результат':'Дальше →'}</button>
+      </div>
+    </div>`;
+}
+
+function choose(i){
+  if(answered) return;
+  answered = true;
+  const q = questions[current];
+  const opts = document.querySelectorAll('.opt');
+  const isRight = i===q.correct;
+  if(isRight) score++;
+
+  opts.forEach((el,idx)=>{
+    el.disabled = true;
+    if(idx===q.correct) el.classList.add('correct');
+    else if(idx===i) el.classList.add('wrong');
+    else el.classList.add('dim');
+  });
+
+  const fb = document.getElementById('fb');
+  const verdict = document.getElementById('verdict');
+  document.getElementById('whytext').textContent = q.why;
+  fb.classList.add('show', isRight?'ok':'no');
+  verdict.innerHTML = isRight
+    ? '✓ Верно'
+    : `✗ Не совсем — правильно <b>${q.correct===0?'A':'B'}</b>`;
+
+  document.getElementById('next').classList.add('show');
+}
+
+function next(){
+  if(!answered) return;
+  if(current < questions.length-1){ current++; renderQuestion(); }
+  else renderResult();
+}
+
+function renderResult(){
+  const pct = Math.round(score/questions.length*100);
+  const dash = 339.29;
+  const offset = dash - (dash*pct/100);
+
+  let title, text;
+  if(score===questions.length){
+    title='Чувствуете тему насквозь';
+    text='Все шесть в точку. Вы интуитивно различаете, где темы живут вместе, а где им тесно.';
+  } else if(score>=4){
+    title='Логика поймана';
+    text='Почти везде попали. Осталось дочувствовать пограничные случаи — когда тема кажется новой, но на деле это просто следующий шаг старой.';
+  } else {
+    title='Принцип на подходе';
+    text='Главное запомнить одно: новая тема ≠ новый Project. Project — это про устойчивый контекст, а не про каждую задачу.';
+  }
+
+  app.innerHTML = `
+    <div class="card result">
+      <div class="score-ring">
+        <svg width="130" height="130">
+          <circle cx="65" cy="65" r="54" fill="none" stroke="var(--line)" stroke-width="11"/>
+          <circle cx="65" cy="65" r="54" fill="none" stroke="var(--accent)" stroke-width="11"
+            stroke-linecap="round" stroke-dasharray="${dash}" stroke-dashoffset="${dash}"
+            style="transition:stroke-dashoffset 1s ease .2s" id="ring"/>
+        </svg>
+        <div class="num"><b>${score}/${questions.length}</b><span>верных</span></div>
+      </div>
+      <h2>${title}</h2>
+      <p>${text}</p>
+      <div class="rule">
+        <span class="ic">💡</span>
+        <div>
+          <b>Один Project — один устойчивый контекст</b>
+          <span>Не знаете, как разбить свои темы на Projects? Спросите самого Claude — он поможет собрать структуру под ваши цели.</span>
+        </div>
+      </div>
+      <div class="restart">
+        <button class="btn ghost show" onclick="start()">↺ Пройти заново</button>
+      </div>
+    </div>`;
+  requestAnimationFrame(()=>{
+    setTimeout(()=>{document.getElementById('ring').style.strokeDashoffset=offset;},50);
+  });
+}
+
+renderIntro();
+
+/* автоподстройка высоты под родительский iframe */
+function postHeight(){
+  const h = document.body.scrollHeight;
+  if(window.parent !== window){
+    window.parent.postMessage({type:'resize-iframe', height:h}, '*');
+  }
+}
+const ro = new ResizeObserver(postHeight);
+ro.observe(document.body);
+window.addEventListener('load', postHeight);
+</script>
+</body>
+</html>
